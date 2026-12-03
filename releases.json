@@ -1,7 +1,7 @@
 {
   "meta": {
     "year": 2026,
-    "updated": "2026-12-02",
+    "updated": "2026-12-03",
     "schemaVersion": 1
   },
   "releases": [
@@ -9991,6 +9991,77 @@
       "spotifyLink": "https://open.spotify.com/album/7HEXeukxDBGORakilyJEUN",
       "deezer": "https://www.deezer.com/br/album/1042167442",
       "cover": "https://cdn-images.dzcdn.net/images/cover/d9150119e4138a8f829861cbfaeb5b38/1000x1000-000000-80-0-0.jpg"
+    },
+    {
+      "id": "mirrors|theredsky",
+      "d": "27/11",
+      "a": "Mirrors",
+      "t": "The Red Sky",
+      "k": "ÁLBUM",
+      "g": "metalcore / modern metalcore",
+      "q": "Mirrors The Red Sky",
+      "country": "AU",
+      "sourceLink": "https://music.apple.com/us/album/the-red-sky/6802484589",
+      "spotifyLink": "https://open.spotify.com/album/7qSEypTZ5n7CPMhxPyegma",
+      "deezer": "https://www.deezer.com/br/album/1056735002",
+      "cover": "https://cdn-images.dzcdn.net/images/cover/cb8507efb54bdde26e69a24b52d3a5d1/1000x1000-000000-80-0-0.jpg"
+    },
+    {
+      "id": "veilmaya|allthingssetasidesaixx",
+      "d": "25/11",
+      "a": "Veil of Maya",
+      "t": "All Things Set Aside XX",
+      "k": "ÁLBUM",
+      "g": "deathcore / metalcore",
+      "q": "Veil of Maya All Things Set Aside XX",
+      "country": "US",
+      "sourceLink": "https://music.apple.com/us/album/all-things-set-aside-xx/6837782737",
+      "spotifyLink": "https://open.spotify.com/album/2Ct7itqd1UkENKX9Yb2f6W",
+      "deezer": "https://www.deezer.com/br/album/1151720781",
+      "cover": "https://cdn-images.dzcdn.net/images/cover/d4395ab0cfc84b9298fce50ee4d5ee0b/1000x1000-000000-80-0-0.jpg",
+      "note": "RE-RECORDING"
+    },
+    {
+      "id": "king810|lagrandemortorsilenceofgod",
+      "d": "27/11",
+      "a": "King 810",
+      "t": "La Grande Mort or Silence of God",
+      "k": "ÁLBUM",
+      "g": "nu metal / alternative metal / metalcore",
+      "q": "King 810 La Grande Mort or Silence of God",
+      "country": "US",
+      "sourceLink": "https://king810.com/",
+      "spotifyLink": "https://open.spotify.com/album/00YkMyCjSi2XYNFNylV8fb",
+      "deezer": "https://www.deezer.com/br/album/1064479521",
+      "cover": "https://cdn-images.dzcdn.net/images/cover/14ee74f90b5ae5a8d17ecf9a9235ae33/1000x1000-000000-80-0-0.jpg"
+    },
+    {
+      "id": "hanabie|umami",
+      "d": "02/12",
+      "a": "HANABIE.",
+      "t": "UMAMI",
+      "k": "ÁLBUM",
+      "g": "metalcore / electronicore / kawaii metal",
+      "q": "HANABIE UMAMI",
+      "country": "JP",
+      "sourceLink": "https://www.sonymusic.co.jp/artist/hanabie/info/588354",
+      "spotifyLink": "https://open.spotify.com/album/0H4qxXfwnk41nQpliFvDBj",
+      "deezer": "https://www.deezer.com/br/album/1144313931",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273926c4e50f051b0829a1cb76c"
+    },
+    {
+      "id": "infantannihilator|thesomnialplungeintocyclicebullition",
+      "d": "01/12",
+      "a": "Infant Annihilator",
+      "t": "The Somnial Plunge into Cyclic Ebullition",
+      "k": "ÁLBUM",
+      "g": "technical deathcore / deathcore",
+      "q": "Infant Annihilator The Somnial Plunge into Cyclic Ebullition",
+      "country": "GB",
+      "sourceLink": "https://music.apple.com/us/album/the-somnial-plunge-into-cyclic-ebullition/6834202765",
+      "spotifyLink": "https://open.spotify.com/album/2Uhma4B3JEAkmwgkQmyvK1",
+      "deezer": "https://www.deezer.com/br/album/1145475361",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273f71aebe7cee7e079b867d65c"
     }
   ]
 }
