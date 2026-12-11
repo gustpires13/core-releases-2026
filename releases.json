@@ -1,7 +1,7 @@
 {
   "meta": {
     "year": 2026,
-    "updated": "2026-12-03",
+    "updated": "2026-12-11",
     "schemaVersion": 1
   },
   "releases": [
@@ -10214,6 +10214,48 @@
       "spotifyLink": "https://open.spotify.com/album/681mTn72xY89zYyULAFJFV",
       "deezer": "https://www.deezer.com/br/album/1076653692",
       "cover": "https://i.scdn.co/image/ab67616d0000b2731f6f6c3b32ee12ba9c27c0f9"
+    },
+    {
+      "id": "hollowfront|nolovewithoutdespair",
+      "d": "11/12",
+      "a": "Hollow Front",
+      "t": "No Love Without Despair",
+      "k": "ÁLBUM",
+      "g": "metalcore / melodic metalcore",
+      "q": "Hollow Front No Love Without Despair",
+      "country": "US",
+      "sourceLink": "https://hollowfront.bandcamp.com/album/no-love-without-despair-2",
+      "spotifyLink": "https://open.spotify.com/album/7IfJVnYLQbym3MX5AnygzP",
+      "deezer": "https://www.deezer.com/br/album/1080402312",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2735453c1deedced0b58ed7aa17"
+    },
+    {
+      "id": "nemophila|michikarakusa",
+      "d": "09/12",
+      "a": "NEMOPHILA",
+      "t": "道唐草",
+      "k": "EP",
+      "g": "alternative metal / metalcore",
+      "q": "NEMOPHILA 道唐草 Michikarakusa",
+      "country": "JP",
+      "sourceLink": "https://nemophila.theshop.jp/items/164265141",
+      "spotifyLink": "https://open.spotify.com/album/73DLXW68e9cK2Pr763bbUJ",
+      "deezer": "https://www.deezer.com/br/album/1127759901",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2732e29593f63323adfad7341fc"
+    },
+    {
+      "id": "blacksheepwall|ethicalscarring",
+      "d": "11/12",
+      "a": "Black Sheep Wall",
+      "t": "Ethical Scarring",
+      "k": "EP",
+      "g": "sludge metal / post-metal / metalcore",
+      "q": "Black Sheep Wall Ethical Scarring",
+      "country": "US",
+      "sourceLink": "https://blacksheepwallnoise.bandcamp.com/album/ethical-scarring",
+      "spotifyLink": "https://open.spotify.com/album/6lHjBahaQLbkG67K9K1gG4",
+      "deezer": "https://www.deezer.com/br/album/1125953942",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2739eff91db13ad74347078bcaa"
     }
   ]
 }
