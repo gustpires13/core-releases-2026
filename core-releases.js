@@ -28,11 +28,7 @@ function overlapScore(cand,target){
 }
 function titleStrict(cand,target){
   const c=norm(cand),t=norm(target);
-  if(!c||!t)return false;
-  if(c===t)return true;
-  if(t.length>=4&&c.includes(t))return true;
-  if(c.length>=4&&t.includes(c))return true;
-  return false;
+  return Boolean(c&&c===t);
 }
 function titleLoose(cand,target){
   if(titleStrict(cand,target))return true;
@@ -43,7 +39,7 @@ function legacyKey(r){return norm(r.a)+"|"+norm(r.t)}
 const R=Object.freeze(RAW_RELEASES.map((record,i)=>Object.freeze({...record,id:record.id||legacyKey(record),i,m:parseInt(record.d.slice(3),10)})));
 const releaseById=new Map(R.map(r=>[r.id,r]));
 function key(r){return r.id}
-const CACHE_KEY="core-releases-runtime-cache-v1",CACHE_TTL=7*24*60*60*1000;
+const CACHE_KEY="core-releases-runtime-cache-v2",CACHE_TTL=7*24*60*60*1000;
 function safeHttpsUrl(value){
   try{
     const url=new URL(String(value||""));
@@ -79,13 +75,12 @@ function loadRuntimeCache(){
 const cachedRuntime=loadRuntimeCache();
 const runtimeState=new Map(R.map(r=>{
   const cached=cachedRuntime[r.id]||{},state={artState:0};
-  for(const field of ["cover","link","seed","yt","deezer"]){
-    const safe=field==="yt"?normalizeYouTubeMusicUrl(cached[field]):field==="deezer"?deezerDirectLink(cached[field]):safeHttpsUrl(cached[field]);
-    if(safe)state[field]=safe;
-  }
+  const seed=deezerReleaseLink(r)||safeHttpsUrl(r.sourceLink);
+  if(seed)state.seed=seed;
+  if(!r.cover&&validHttps(cached.cover))state.cover=cached.cover;
+  if(seed&&cached.seed===seed)state.yt=normalizeYouTubeMusicUrl(cached.yt);
   const catalogSpotify=normalizeSpotifyUrl(r.spotifyLink||((r.sourceLink||"").includes("open.spotify.com")?r.sourceLink:null));
-  const cachedSpotify=normalizeSpotifyUrl(cached.sp);
-  if(catalogSpotify||cachedSpotify)state.sp=catalogSpotify||cachedSpotify;
+  if(catalogSpotify)state.sp=catalogSpotify;
   return[r.id,state];
 }));
 const stateOf=r=>runtimeState.get(r.id);
@@ -97,7 +92,8 @@ function persistRuntimeSoon(){
     const entries=Object.create(null);
     R.forEach(r=>{
       const state=stateOf(r),saved={};
-      for(const field of ["cover","link","seed","sp","yt","deezer"]){if(validHttps(state[field]))saved[field]=state[field]}
+      if(!r.cover&&validHttps(state.cover))saved.cover=state.cover;
+      if(state.seed&&state.yt){saved.seed=state.seed;saved.yt=state.yt}
       if(Object.keys(saved).length)entries[r.id]=saved;
     });
     try{localStorage.setItem(CACHE_KEY,JSON.stringify({expires:Date.now()+CACHE_TTL,entries}))}catch{}
@@ -142,14 +138,19 @@ function loadUserState(){
   return state;
 }
 let userState=loadUserState();
-function saveUserState(){
+function saveUserState(field,releaseId){
   try{
-    const legacy=readLegacyUserState();
-    const listened={...legacy.listened,...userState.listened},ratings={...legacy.ratings,...userState.ratings};
     if(IS_SITES_HOST&&authState.status==="authenticated"){
       saveAccountCache(authState.accountKey,authState.syncToken);
     }else{
-      localStorage.setItem(USER_STATE_KEY,JSON.stringify({listened,ratings,filters:userState.filters}));
+      // Preserve changes made in other tabs, including removals of a rating or mark.
+      const legacy=readLegacyUserState();
+      if(field==="listened"||field==="ratings"){
+        if(userState[field][releaseId])legacy[field][releaseId]=userState[field][releaseId];
+        else delete legacy[field][releaseId];
+      }
+      legacy.filters=userState.filters;
+      localStorage.setItem(USER_STATE_KEY,JSON.stringify(legacy));
     }
     accountChannel?.postMessage({type:"local-state",accountKey:authState.accountKey});
   }catch{}
@@ -157,7 +158,7 @@ function saveUserState(){
 function isListened(r){return userState.listened[key(r)]===true}
 function releaseRating(r){return Number(userState.ratings[key(r)])||0}
 function deezerReleaseLink(r){
-  return deezerDirectLink(r.deezer)||deezerDirectLink(stateOf(r).deezer)||deezerDirectLink(r.sourceLink);
+  return deezerDirectLink(r.deezer)||deezerDirectLink(r.sourceLink);
 }
 /* ---------- icons ---------- */
 const ICON_SHAPES={
@@ -280,21 +281,24 @@ function preferenceControlsHTML(r){
   return '<button type="button" class="listen-toggle" aria-pressed="'+listened+'" aria-label="'+(listened?'Marcar como não escutado: ':'Marcar como escutado: ')+label+'" title="'+(listened?'Escutado':'Marcar como escutado')+'"><span class="checkmark" aria-hidden="true">✓</span></button>'
     +'<div class="rating-control" role="radiogroup" aria-label="Avaliação de '+label+'">'+stars+'</div>';
 }
-function cardHTML(r){
-  return '<article class="card rv'+(isListened(r)?' is-listened':'')+'" data-i="'+r.i+'" data-user-key="'+esc(key(r))+'">'
-    +'<div class="discwrap" title="'+esc(r.a+" — "+r.t)+'">'
-      +'<div class="vpos"><div class="vinyl"><span class="vlabel"></span></div></div>'
+function discHTML(r){
+  return '<div class="vpos"><div class="vinyl"><span class="vlabel"></span></div></div>'
       +'<div class="sleeve loading"><span class="shim"></span>'
         +preferenceControlsHTML(r)
         +'<img alt="Capa de '+esc(r.t)+' — '+esc(r.a)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
-      +"</div>"
-    +"</div>"
+      +"</div>";
+}
+// Os textos ficam disponíveis para busca e os espaços da capa e dos links
+// mantêm a posição de cada mês antes de montar seus controles.
+function cardHTML(r){
+  return '<article class="card rv" tabindex="0" data-i="'+r.i+'" data-user-key="'+esc(key(r))+'">'
+    +'<div class="discwrap" title="'+esc(r.a+" — "+r.t)+'"></div>'
     +'<div class="info">'
       +'<div class="dline"><span class="dt">'+r.d.replace("/",".")+'</span><span class="rule"></span><span class="ktag">'+esc(r.k)+"</span></div>"
       +'<h3 class="artist">'+esc(r.a)+"</h3>"
       +'<p class="album">'+esc(r.t)+"</p>"
       +'<p class="genre">'+esc(r.g)+"</p>"
-      +platHTML(r)
+      +'<div class="plat" style="height:33px"></div>'
     +"</div>"
   +"</article>";
 }
@@ -310,9 +314,24 @@ app.innerHTML=html;
 const cardNodes=[...app.querySelectorAll(".card")],cardByIndex=[];
 cardNodes.forEach(card=>cardByIndex[+card.dataset.i]=card);
 const monthNodes=new Map(months.map(m=>[m,document.getElementById("m"+m)]));
+const mountedCards=new Map();
+function preferenceStamp(r){
+  return (isListened(r)?6:0)+releaseRating(r);
+}
+function mountCard(card){
+  const r=R[+card.dataset.i];
+  if(!r||mountedCards.has(r))return;
+  card.querySelector(".discwrap").innerHTML=discHTML(r);
+  card.querySelector(".plat").outerHTML=platHTML(r);
+  card.classList.toggle("is-listened",isListened(r));
+  card.removeAttribute("tabindex");
+  mountedCards.set(r,preferenceStamp(r));
+  enqueueArt(r);
+}
 
 function syncCardPreference(card,r){
   const listened=isListened(r),rating=releaseRating(r),label=r.a+" · "+r.t;
+  mountedCards.set(r,preferenceStamp(r));
   card.classList.toggle("is-listened",listened);
   const listen=card.querySelector(".listen-toggle");
   if(listen){
@@ -330,7 +349,7 @@ function syncCardPreference(card,r){
 function setReleaseRating(card,r,value){
   const k=key(r);
   if(value)userState.ratings[k]=value;else delete userState.ratings[k];
-  saveUserState();syncCardPreference(card,r);refreshPreferenceFilter("rating");enqueueMutation(r);
+  saveUserState("ratings",k);syncCardPreference(card,r);refreshPreferenceFilter("rating");enqueueMutation(r,"rating");
 }
 app.addEventListener("click",e=>{
   const listen=e.target.closest(".listen-toggle");
@@ -338,7 +357,7 @@ app.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
     const card=listen.closest(".card"),r=R[+card.dataset.i],k=key(r);
     if(isListened(r))delete userState.listened[k];else userState.listened[k]=true;
-    saveUserState();syncCardPreference(card,r);refreshPreferenceFilter("listened");enqueueMutation(r);return;
+    saveUserState("listened",k);syncCardPreference(card,r);refreshPreferenceFilter("listened");enqueueMutation(r,"listened");return;
   }
   const star=e.target.closest(".rating-star");
   if(star){
@@ -361,7 +380,7 @@ app.addEventListener("keydown",e=>{
    CONTA E SINCRONIZAÇÃO — sessão nativa do Sites + D1
    O navegador mantém apenas cache opaco, fila e preferências locais.
 ============================================================ */
-let queueBusy=false,preferenceQueueBusy=false,syncTimer=0,accountRecoveryStates=[];
+let queueTask=null,preferenceQueueTask=null,syncTimer=0,accountRecoveryStates=[];
 function accountStorageKey(prefix,accountKey){return prefix+encodeURIComponent(String(accountKey||""))}
 function readAccountCache(accountKey){
   if(!accountKey)return null;
@@ -396,7 +415,7 @@ function readPreferenceQueue(accountKey){
   if(!accountKey)return null;
   try{
     const parsed=JSON.parse(localStorage.getItem(accountStorageKey(ACCOUNT_PREFERENCES_PREFIX,accountKey))||"null");
-    return parsed&&typeof parsed.mutationId==="string"&&parsed.preferences?{mutationId:parsed.mutationId,preferences:normalizeClientPreferences(parsed.preferences)}:null;
+    return parsed&&typeof parsed.mutationId==="string"&&parsed.preferences?{mutationId:parsed.mutationId,preferences:normalizeClientPreferences(parsed.preferences),fields:parsed.fields}:null;
   }catch{return null}
 }
 function syncResultLabel(success,accountKey){
@@ -406,7 +425,7 @@ function syncResultLabel(success,accountKey){
 function savePreferenceQueue(accountKey,entry){
   if(!accountKey)return;
   try{
-    if(entry)localStorage.setItem(accountStorageKey(ACCOUNT_PREFERENCES_PREFIX,accountKey),JSON.stringify({mutationId:entry.mutationId,preferences:normalizeClientPreferences(entry.preferences)}));
+    if(entry)localStorage.setItem(accountStorageKey(ACCOUNT_PREFERENCES_PREFIX,accountKey),JSON.stringify({mutationId:entry.mutationId,preferences:normalizeClientPreferences(entry.preferences),fields:entry.fields}));
     else localStorage.removeItem(accountStorageKey(ACCOUNT_PREFERENCES_PREFIX,accountKey));
   }catch{}
 }
@@ -437,9 +456,13 @@ function overlayPendingState(next){
   if(authState.status!=="authenticated"||!authState.accountKey)return next;
   readQueue(authState.accountKey).forEach(entry=>{
     if(!entry||typeof entry.releaseId!=="string"||!releaseById.has(entry.releaseId))return;
-    if(entry.listened===true)next.listened[entry.releaseId]=true;else delete next.listened[entry.releaseId];
-    const rating=Number(entry.rating);
-    if(Number.isInteger(rating)&&rating>=1&&rating<=5)next.ratings[entry.releaseId]=rating;else delete next.ratings[entry.releaseId];
+    if(entry.field!=="rating"){
+      if(entry.listened===true)next.listened[entry.releaseId]=true;else delete next.listened[entry.releaseId];
+    }
+    if(entry.field!=="listened"){
+      const rating=Number(entry.rating);
+      if(Number.isInteger(rating)&&rating>=1&&rating<=5)next.ratings[entry.releaseId]=rating;else delete next.ratings[entry.releaseId];
+    }
   });
   return next;
 }
@@ -461,7 +484,9 @@ function applyStateRows(rows){
   return commitStateMaps(overlayPendingState(stateMapsFromRows(rows)));
 }
 function syncAllCardPreferences(){
-  cardNodes.forEach(card=>{const r=R[+card.dataset.i];if(r)syncCardPreference(card,r)});
+  mountedCards.forEach((stamp,r)=>{
+    if(stamp!==preferenceStamp(r))syncCardPreference(cardByIndex[r.i],r);
+  });
 }
 function applyStateRow(row){
   if(!row||typeof row.releaseId!=="string")return;
@@ -471,10 +496,10 @@ function applyStateRow(row){
   if(Number.isInteger(rating)&&rating>=1&&rating<=5)next.ratings[row.releaseId]=rating;else delete next.ratings[row.releaseId];
   return commitStateMaps(overlayPendingState(next));
 }
-function enqueueMutation(r){
+function enqueueMutation(r,field){
   if(!IS_SITES_HOST||authState.status!=="authenticated"||!authState.accountKey)return;
-  const queue=readQueue(authState.accountKey),entry={releaseId:key(r),listened:isListened(r),rating:apiRating(releaseRating(r)),mutationId:newId()};
-  const index=queue.findIndex(item=>item.releaseId===entry.releaseId);
+  const queue=readQueue(authState.accountKey),entry={releaseId:key(r),field,listened:isListened(r),rating:apiRating(releaseRating(r)),mutationId:newId()};
+  const index=queue.findIndex(item=>item.releaseId===entry.releaseId&&item.field===entry.field);
   if(index>=0)queue[index]=entry;else queue.push(entry);
   saveQueue(authState.accountKey,queue);setSyncStatus("sincronização pendente");processQueue();
 }
@@ -482,9 +507,11 @@ function apiRating(value){
   const rating=Number(value);
   return Number.isInteger(rating)&&rating>=1&&rating<=5?rating:null;
 }
-function enqueuePreferences(flush=true){
+function enqueuePreferences(flush=true,field){
   if(!IS_SITES_HOST||authState.status!=="authenticated"||!authState.accountKey)return;
-  const entry={mutationId:newId(),preferences:currentUserPreferences()};
+  const previous=readPreferenceQueue(authState.accountKey);
+  const fields=field&&(!previous||Array.isArray(previous.fields))?[...new Set([...(previous?.fields||[]),field])]:undefined;
+  const entry={mutationId:newId(),preferences:currentUserPreferences(),fields};
   savePreferenceQueue(authState.accountKey,entry);setSyncStatus("sincronização pendente");
   if(flush)processPreferenceQueue();
 }
@@ -544,15 +571,19 @@ function handleSessionExpired(){
   userState.listened=Object.create(null);userState.ratings=Object.create(null);syncAllCardPreferences();renderAccountControl("entre para sincronizar");applyFilters();
   clearInterval(syncTimer);syncTimer=0;
 }
-async function processQueue(){
-  if(queueBusy||authState.status!=="authenticated"||!authState.accountKey)return true;
-  queueBusy=true;let success=true,needsResync=false;
-  try{
-    while(authState.status==="authenticated"){
+function processQueue(){
+  if(authState.status!=="authenticated"||!authState.accountKey)return Promise.resolve(true);
+  if(!queueTask)queueTask=drainQueue(authState.accountKey).finally(()=>{queueTask=null});
+  return queueTask;
+}
+async function drainQueue(accountKey){
+  let success=true,needsResync=false;
+  while(authState.status==="authenticated"&&authState.accountKey===accountKey){
       const queue=readQueue(authState.accountKey),entry=queue[0];if(!entry)break;
       setSyncStatus("sincronizando");
       let response;
-      try{response=await authFetch("/api/user-state/"+encodeURIComponent(entry.releaseId),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({listened:entry.listened,rating:apiRating(entry.rating),mutationId:entry.mutationId})})}catch{success=false;break}
+      try{response=await authFetch("/api/user-state/"+encodeURIComponent(entry.releaseId),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({field:entry.field,listened:entry.listened,rating:apiRating(entry.rating),mutationId:entry.mutationId}),keepalive:true})}catch{success=false;break}
+      if(authState.accountKey!==accountKey)return false;
       if(response.status===401){handleSessionExpired();success=false;break}
       if(response.status===409){
         let payload=null;try{payload=await response.json()}catch{}
@@ -565,37 +596,50 @@ async function processQueue(){
       }
       if(!response.ok){success=false;break}
       let payload=null;try{payload=await response.json()}catch{}
-      if(payload?.syncToken){authState.syncToken=payload.syncToken;authState.etag=null}
+      if(authState.accountKey!==accountKey)return false;
+      if(!payload?.state||payload.state.releaseId!==entry.releaseId){success=false;break}
+      if(payload.syncToken){authState.syncToken=payload.syncToken;authState.etag=null}
       const remaining=readQueue(authState.accountKey).filter(item=>item.mutationId!==entry.mutationId);saveQueue(authState.accountKey,remaining);
       if(payload?.state)applyStateRow(payload.state);
       saveAccountCache(authState.accountKey,authState.syncToken);
       accountChannel?.postMessage({type:"account-update",accountKey:authState.accountKey});
-    }
-  }finally{queueBusy=false}
-  if(success&&needsResync&&!authState.inFlight)await syncNow(true);
+  }
+  if(success&&needsResync&&!authState.inFlight)void syncNow(true);
   setSyncStatus(syncResultLabel(success,authState.accountKey));return success;
 }
-async function processPreferenceQueue(){
-  if(preferenceQueueBusy||authState.status!=="authenticated"||!authState.accountKey)return true;
-  preferenceQueueBusy=true;let success=true;
-  try{
-    const entry=readPreferenceQueue(authState.accountKey);
-    if(entry){
+function processPreferenceQueue(){
+  if(authState.status!=="authenticated"||!authState.accountKey)return Promise.resolve(true);
+  if(!preferenceQueueTask)preferenceQueueTask=drainPreferenceQueue(authState.accountKey).finally(()=>{preferenceQueueTask=null});
+  return preferenceQueueTask;
+}
+async function drainPreferenceQueue(accountKey){
+  let success=true;
+  while(success&&authState.status==="authenticated"&&authState.accountKey===accountKey){
+      const entry=readPreferenceQueue(accountKey);
+      if(!entry)break;
       setSyncStatus("sincronizando");
       let response=null;
-      try{response=await authFetch("/api/user-preferences",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({preferences:entry.preferences,mutationId:entry.mutationId})})}catch{success=false}
+      try{response=await authFetch("/api/user-preferences",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:entry.fields,preferences:entry.preferences,mutationId:entry.mutationId}),keepalive:true})}catch{success=false}
+      if(authState.accountKey!==accountKey)return false;
       if(response?.status===401){handleSessionExpired();success=false}
       else if(!response?.ok){success=false}
       else{
         let payload=null;try{payload=await response.json()}catch{}
-        if(payload?.syncToken){authState.syncToken=payload.syncToken;authState.etag=null}
+        if(authState.accountKey!==accountKey)return false;
+        if(!payload?.preferences){success=false;break}
+        if(payload.syncToken){authState.syncToken=payload.syncToken;authState.etag=null}
         const current=readPreferenceQueue(authState.accountKey);
-        if(current?.mutationId===entry.mutationId){savePreferenceQueue(authState.accountKey,null);applyRemotePreferences(payload?.preferences||entry.preferences)}
-        saveAccountCache(authState.accountKey,authState.syncToken,stateRowsFromCurrent(),payload?.preferences||entry.preferences);
+        if(current?.mutationId===entry.mutationId){
+          savePreferenceQueue(accountKey,null);applyRemotePreferences(payload.preferences);
+        }else if(current?.fields&&entry.fields){
+          // A newer edit is queued. Never replay an unchanged field that was just acknowledged.
+          const fields=current.fields.filter(field=>!entry.fields.includes(field)||current.preferences[field]!==entry.preferences[field]);
+          savePreferenceQueue(accountKey,fields.length?{...current,fields}:null);
+        }
+        saveAccountCache(accountKey,authState.syncToken,stateRowsFromCurrent(),readPreferenceQueue(accountKey)?.preferences||payload.preferences);
         accountChannel?.postMessage({type:"account-update",accountKey:authState.accountKey});
       }
-    }
-  }finally{preferenceQueueBusy=false}
+  }
   setSyncStatus(syncResultLabel(success,authState.accountKey));return success;
 }
 async function recoverAccountCache(){
@@ -620,16 +664,20 @@ async function recoverAccountCache(){
 }
 async function syncNow(force=false){
   if(!IS_SITES_HOST||authState.status!=="authenticated"||authState.inFlight)return;
-  if(accountRecoveryStates.length&&!await recoverAccountCache())return;
   authState.inFlight=true;setSyncStatus("sincronizando");let success=false;
+  const accountKey=authState.accountKey;
   try{
+    if(accountRecoveryStates.length&&!await recoverAccountCache())return;
+    const requestToken=authState.syncToken;
     const headers={};if(authState.etag&&!force)headers["If-None-Match"]=authState.etag;
     const response=await authFetch("/api/user-state",{headers});
+    if(authState.accountKey!==accountKey)return;
     if(response.status===401){handleSessionExpired();return}
     if(response.status===304){success=true}
     else{
       if(!response.ok)throw new Error("sync "+response.status);
       const payload=await response.json();
+      if(authState.accountKey!==accountKey||authState.syncToken!==requestToken)return;
       authState.syncToken=payload.syncToken||authState.syncToken;authState.etag=response.headers.get("ETag")||authState.etag;
       applyStateRows(payload.states||[]);
       const pendingPreferences=readPreferenceQueue(authState.accountKey);
@@ -639,14 +687,15 @@ async function syncNow(force=false){
       success=true;
     }
   }catch{}
-  finally{authState.inFlight=false;setSyncStatus(success?"sincronizado":"sincronização pendente")}
+  finally{authState.inFlight=false;if(authState.accountKey===accountKey)setSyncStatus(syncResultLabel(success,accountKey))}
   if(success){await processQueue();await processPreferenceQueue()}
 }
 function flushPendingOnHide(){
   if(!IS_SITES_HOST||authState.status!=="authenticated"||!authState.accountKey)return;
-  readQueue(authState.accountKey).forEach(entry=>{
-    authFetch("/api/user-state/"+encodeURIComponent(entry.releaseId),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({listened:entry.listened,rating:apiRating(entry.rating),mutationId:entry.mutationId}),keepalive:true}).catch(()=>{});
+  if(!queueTask)readQueue(authState.accountKey).slice(0,1).forEach(entry=>{
+    authFetch("/api/user-state/"+encodeURIComponent(entry.releaseId),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({field:entry.field,listened:entry.listened,rating:apiRating(entry.rating),mutationId:entry.mutationId}),keepalive:true}).catch(()=>{});
   });
+  processPreferenceQueue();
 }
 async function importLocalHistory(){
   if(authState.status!=="authenticated"||!authState.accountKey)return;
@@ -675,15 +724,18 @@ function startSyncLoop(){
 }
 async function explicitLogout(){
   if(authState.status!=="authenticated")return;
-  const flushed=(await processQueue())&&(await processPreferenceQueue());
-  if(!flushed&&!window.confirm("Há alterações pendentes. Sair agora pode deixá-las sem sincronizar. Continuar?"))return;
   const accountKey=authState.accountKey;
+  const flushed=await Promise.all([processQueue(),processPreferenceQueue()]);
+  if(authState.status!=="authenticated"||authState.accountKey!==accountKey)return;
+  if((!flushed.every(Boolean)||readQueue(accountKey).length||readPreferenceQueue(accountKey)||accountRecoveryStates.length)&&!window.confirm("Há alterações pendentes. Sair agora pode deixá-las sem sincronizar. Continuar?"))return;
+  clearInterval(syncTimer);syncTimer=0;
+  authState.status="anonymous";authState.accountKey=null;authState.syncToken=null;authState.etag=null;
   try{localStorage.removeItem(accountStorageKey(ACCOUNT_CACHE_PREFIX,accountKey));localStorage.removeItem(accountStorageKey(ACCOUNT_QUEUE_PREFIX,accountKey));localStorage.removeItem(accountStorageKey(ACCOUNT_PREFERENCES_PREFIX,accountKey));localStorage.removeItem(accountStorageKey(ACCOUNT_IMPORT_PREFIX,accountKey));clearLegacyMarks()}catch{}
   accountRecoveryStates=[];userState.listened=Object.create(null);userState.ratings=Object.create(null);syncAllCardPreferences();applyFilters();
   window.top.location.href="/signout-with-chatgpt?return_to=%2F";
 }
 accountControl()?.addEventListener("click",e=>{if(e.target.closest('[data-account-action="logout"]')){e.preventDefault();explicitLogout()}else if(e.target.closest('[data-account-action="retry"]')){e.preventDefault();initializeAccount()}});
-accountChannel?.addEventListener("message",e=>{if(e.data?.accountKey!==authState.accountKey)return;if(e.data?.type==="account-update")syncNow(true);if(e.data?.type==="local-state"&&authState.status!=="authenticated"){userState=loadUserState();applyFilters()}});
+accountChannel?.addEventListener("message",e=>{if(e.data?.accountKey!==authState.accountKey)return;if(e.data?.type==="account-update")syncNow(true);if(e.data?.type==="local-state"&&authState.status!=="authenticated"&&authState.status!=="checking"){userState=readLegacyUserState();syncAllCardPreferences();applyFilters()}});
 window.addEventListener("online",()=>{if(IS_SITES_HOST&&authState.status!=="authenticated")initializeAccount()});
 let accountInitBusy=false;
 async function initializeAccount(){
@@ -769,7 +821,7 @@ sortOrder.addEventListener("change",e=>{
   sortDir=e.target.value;
   try{localStorage.setItem(SORT_KEY,sortDir)}catch{}
   applySortOrder({preserveScroll:true});
-  saveUserState();enqueuePreferences();
+  saveUserState();enqueuePreferences(true,"sortOrder");
 });
 
 function viewportY(){return window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0}
@@ -796,6 +848,7 @@ function restoreViewport(anchor,y){
   const delta=viewportY()-y;
   if(Math.abs(delta)>1)window.scrollTo({top:y,left:window.scrollX||0,behavior:"auto"});
 }
+const hiddenCards=new Uint8Array(R.length);
 function applyFilters(options={}){
   const preserveScroll=options.preserveScroll===true;
   const anchor=preserveScroll?viewportAnchor():null;
@@ -803,21 +856,25 @@ function applyFilters(options={}){
   const formatPred=PRED[userState.filters.format]||PRED.all;
   const visibleRecords=[],visibleByMonth=Object.create(null);
   filtersEl.querySelectorAll(".fbtn[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===userState.filters.format));
-  cardNodes.forEach(card=>{
-    const r=R[+card.dataset.i],listened=isListened(r),rating=releaseRating(r);
+  R.forEach(r=>{
+    const listened=isListened(r),rating=releaseRating(r);
     const listenedPass=userState.filters.listened==="all"||(userState.filters.listened==="listened"?listened:!listened);
     const ratingPass=userState.filters.rating==="all"||(userState.filters.rating==="unrated"?!rating:rating===Number(userState.filters.rating));
     const visible=formatPred(r)&&listenedPass&&ratingPass;
-    card.classList.toggle("hide",!visible);
+    if(hiddenCards[r.i]!==Number(!visible)){
+      hiddenCards[r.i]=Number(!visible);
+      cardByIndex[r.i].classList.toggle("hide",!visible);
+    }
     if(visible){visibleRecords.push(r);visibleByMonth[r.m]=(visibleByMonth[r.m]||0)+1}
   });
   renderStats(visibleRecords);
   monthNodes.forEach((s,m)=>{
     const n=visibleByMonth[m]||0;
-    s.style.display=n?"":"none";
-    s.querySelector(".mcount").textContent="· "+n+" registro"+(n===1?"":"s");
+    const display=n?"":"none",counter=s.querySelector(".mcount"),label="· "+n+" registro"+(n===1?"":"s");
+    if(s.style.display!==display)s.style.display=display;
+    if(counter.textContent!==label)counter.textContent=label;
     const dk=document.querySelector('.dki[data-target="#'+s.id+'"]');
-    if(dk)dk.style.display=n?"":"none";
+    if(dk&&dk.style.display!==display)dk.style.display=display;
   });
   if(preserveScroll)restoreViewport(anchor,y);
 }
@@ -828,10 +885,10 @@ function refreshPreferenceFilter(filter){
 
 filtersEl.addEventListener("click",e=>{
   const b=e.target.closest(".fbtn[data-f]");if(!b)return;
-  userState.filters.format=b.dataset.f;saveUserState();applyFilters({preserveScroll:true});enqueuePreferences();
+  userState.filters.format=b.dataset.f;saveUserState();applyFilters({preserveScroll:true});enqueuePreferences(true,"format");
 });
-listenedFilter.addEventListener("change",e=>{userState.filters.listened=e.target.value;saveUserState();applyFilters({preserveScroll:true});enqueuePreferences()});
-ratingFilter.addEventListener("change",e=>{userState.filters.rating=e.target.value;saveUserState();applyFilters({preserveScroll:true});enqueuePreferences()});
+listenedFilter.addEventListener("change",e=>{userState.filters.listened=e.target.value;saveUserState();applyFilters({preserveScroll:true});enqueuePreferences(true,"listened")});
+ratingFilter.addEventListener("change",e=>{userState.filters.rating=e.target.value;saveUserState();applyFilters({preserveScroll:true});enqueuePreferences(true,"rating")});
 
 /* ============================================================
    DOCK (port vanilla do React Bits Dock) — navegação rápida
@@ -878,16 +935,16 @@ if(finePtr&&!reduced){
 
 /* seção atual → dock */
 const dmap={};document.querySelectorAll(".dki[data-target]").forEach(b=>dmap[b.dataset.target]=b);
-const io=new IntersectionObserver(es=>{
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>{
   es.forEach(e=>{if(e.isIntersecting){
     Object.values(dmap).forEach(b=>b.classList.remove("cur"));
     const b=dmap["#"+e.target.id];if(b){b.classList.add("cur");b.scrollIntoView({inline:"nearest",block:"nearest"})}
   }});
-},{root:document,rootMargin:"-30% 0px -60% 0px"});
-document.querySelectorAll("section.mo").forEach(s=>io.observe(s));
+},{root:document,rootMargin:"-30% 0px -60% 0px"}):null;
+if(io)monthNodes.forEach(s=>io.observe(s));
 
 /* reveal */
-if(MOB||reduced){
+if(MOB||reduced||!io){
   document.querySelectorAll(".rv").forEach(el=>el.classList.add("in"));
 }else{
   const rio=new IntersectionObserver(es=>{
@@ -920,6 +977,7 @@ if(finePtr&&!reduced){
 (function(){
   const cv=document.getElementById("grain"),hero=document.querySelector(".hero");
   if(MOB||matchMedia("(max-width:700px)").matches){hero.classList.add("noGL");return}
+  if(!io){hero.classList.add("noGL");return}
   const gl=cv.getContext("webgl2",{alpha:true,antialias:false});
   if(!gl){hero.classList.add("noGL");return}
   let raf=0,contextLost=false;
@@ -1094,11 +1152,9 @@ function applyArt(card,r,got,src){
   img.src=cover;
   card.querySelector(".vlabel").style.setProperty("--art",'url("'+cover+'")');
   state.cover=cover;
-  const dzLink=deezerReleaseLink(r)||(!got.itlink&&deezerDirectLink(got.link));
-  if(dzLink){const a=card.querySelector(".p-dz");a.href=dzLink;a.title="Abrir álbum no Deezer";state.deezer=dzLink;state.link=dzLink;state.seed=dzLink}
-  else {const safeLink=safeHttpsUrl(got.link);if(safeLink){state.link=state.link||safeLink;state.seed=state.seed||safeLink}}
-  if(state.seed)queueLink(r);
-  persistRuntimeSoon();
+  // Uma busca por capa não comprova a edição nem a disponibilidade no Brasil.
+  if(state.seed&&!state.yt)queueLink(r);
+  if(!r.cover&&src!=="CACHE")persistRuntimeSoon();
   if(!["CACHE","L0","L1"].includes(src))AUD.push({r,src});
 }
 function placeholder(card,r,why){
@@ -1156,21 +1212,6 @@ function odesli(seed){
   pr.catch(()=>{delete odCache[seed]});
   return pr;
 }
-async function ensureSeed(r){
-  const state=stateOf(r);
-  if(state.seed)return state.seed;
-  try{
-    let got=await dzSearch(r,false);
-    if(!got)got=await dzSearch(r,true);
-    const safeLink=safeHttpsUrl(got?.link);
-    if(got&&safeLink){
-      state.seed=safeLink;state.link=safeLink;
-      const direct=deezerDirectLink(got.link);if(direct)state.deezer=direct;
-      persistRuntimeSoon();queueLink(r);return state.seed;
-    }
-  }catch{}
-  return null;
-}
 function upgradeLinks(r){
   const host=cardByIndex[r.i],state=stateOf(r);
   if(!host)return;
@@ -1178,14 +1219,14 @@ function upgradeLinks(r){
   if(youtube){const a=host.querySelector(".p-yt");if(a){a.href=youtube;a.title="Abrir no YouTube Music"}}
 }
 async function resolveStream(r){
-  const state=stateOf(r);if(state.sp)return;
-  const seed=await ensureSeed(r);
+  const state=stateOf(r);if(state.sp||state.yt)return;
+  const seed=state.seed;
   if(!seed)return;
   const got=await odesli(seed);
   const spotify=normalizeSpotifyUrl(got.sp),youtube=normalizeYouTubeMusicUrl(got.yt);
   if(spotify)state.sp=spotify;
   if(youtube)state.yt=youtube;
-  persistRuntimeSoon();upgradeLinks(r);
+  if(youtube){persistRuntimeSoon();upgradeLinks(r)}
 }
 /* prioridade no hover: pré-resolve o link direto antes do clique */
 function prioritizeLink(r){return resolveStream(r)}
@@ -1212,14 +1253,14 @@ function scheduleLinkStep(delay){
 async function runLinkStep(){
   linkTimer=0;
   const r=linkQueue.shift();
-  if(!r){if(artFinished<R.length)scheduleLinkStep(3000);return}
+  if(!r)return;
   linkQueued.delete(r.id);
   try{await resolveStream(r)}catch{}
-  if(linkQueue.length||artFinished<R.length)scheduleLinkStep(7000);
+  if(linkQueue.length)scheduleLinkStep(7000);
 }
 function startLinkTrickle(){
   if(linkTrickleStarted)return;
-  linkTrickleStarted=true;R.forEach(queueLink);scheduleLinkStep(0);
+  linkTrickleStarted=true;if(linkQueue.length)scheduleLinkStep(0);
 }
 
 /* Capas sob demanda: evita consultar a discografia inteira na abertura. */
@@ -1248,14 +1289,22 @@ function enqueueArt(r){
   stateOf(r).artState=1;artQueue.push(r);pumpArt();
 }
 (function initArtLoading(){
-  const cards=[...document.querySelectorAll(".card[data-i]")];
-  if(AUDIT||!("IntersectionObserver" in window)){
-    cards.forEach(c=>enqueueArt(R[+c.dataset.i]));return;
+  if(AUDIT||!io){
+    cardNodes.forEach(mountCard);return;
   }
   const artIO=new IntersectionObserver(es=>{
-    es.forEach(e=>{if(e.isIntersecting){artIO.unobserve(e.target);enqueueArt(R[+e.target.dataset.i])}});
+    es.forEach(e=>{if(e.isIntersecting){artIO.unobserve(e.target);mountCard(e.target)}});
   },{root:document,rootMargin:MOB?"480px 0px":"900px 0px",threshold:0});
-  cards.forEach(c=>artIO.observe(c));
+  cardNodes.forEach(c=>artIO.observe(c));
+  // Tab e Shift+Tab podem chegar ao próximo cartão antes do observador.
+  app.addEventListener("focusin",e=>{
+    const card=e.target;
+    if(!card.matches(".card[tabindex]"))return;
+    const backwards=e.relatedTarget&&(card.compareDocumentPosition(e.relatedTarget)&Node.DOCUMENT_POSITION_FOLLOWING);
+    artIO.unobserve(card);mountCard(card);card.classList.add("in");
+    card.querySelector(backwards?".p-yt":".listen-toggle")?.focus({preventScroll:true});
+  });
+  window.addEventListener("beforeprint",()=>{artIO.disconnect();cardNodes.forEach(mountCard)},{once:true});
 })();
 const idleLinks=()=>startLinkTrickle();
 if("requestIdleCallback" in window)requestIdleCallback(idleLinks,{timeout:5000});else setTimeout(idleLinks,5000);
