@@ -10545,6 +10545,78 @@
       "spotifyLink": "https://open.spotify.com/album/0zDppWKUao4CE0dIa7I3ht",
       "deezer": "https://www.deezer.com/br/album/1125627492",
       "cover": "https://i.scdn.co/image/ab67616d0000b27328691bc543f3f575e5190e1b"
+    },
+    {
+      "id": "convulsif|anatomyofrage",
+      "d": "01/10",
+      "a": "Convulsif",
+      "t": "Anatomy of Rage",
+      "k": "ÁLBUM",
+      "g": "experimental metal / doom / noise",
+      "q": "Convulsif Anatomy of Rage",
+      "country": "CH",
+      "sourceLink": "https://convulsif.bandcamp.com/album/anatomy-of-rage",
+      "spotifyLink": "https://open.spotify.com/album/57lcJzeZXBEovS4lwnXtGR",
+      "deezer": "https://www.deezer.com/br/album/1035496322",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273c324475f1145782b8d77c094"
+    },
+    {
+      "id": "alessa|somewhereintheheavenstheyarewaiting",
+      "d": "23/10",
+      "a": "ALESSA",
+      "t": "Somewhere In The Heavens, They Are Waiting",
+      "k": "ÁLBUM",
+      "g": "deathcore / myspace deathcore",
+      "q": "ALESSA Somewhere In The Heavens, They Are Waiting",
+      "country": "US",
+      "sourceLink": "https://music.apple.com/br/album/somewhere-in-the-heavens-they-are-waiting/6825149180",
+      "spotifyLink": "https://open.spotify.com/album/7pmKrIvWjZyemWGBT5ijtv",
+      "deezer": "https://www.deezer.com/br/album/1126751801",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273c4782d2ee68899943dd7f771"
+    },
+    {
+      "id": "repentance|retaliate",
+      "d": "27/11",
+      "a": "Repentance",
+      "t": "Retaliate",
+      "k": "ÁLBUM",
+      "g": "metalcore / groove metal",
+      "q": "Repentance Retaliate",
+      "country": "US",
+      "sourceLink": "https://repentanceband.bandcamp.com/album/retaliate",
+      "spotifyLink": "https://open.spotify.com/album/52RRhqdMHS6VBiYRKRx7cZ",
+      "deezer": "https://www.deezer.com/br/album/973401071",
+      "cover": "https://f4.bcbits.com/img/a1452968974_5.jpg"
+    },
+    {
+      "id": "alcest|liveathellfest2022",
+      "d": "04/12",
+      "a": "Alcest",
+      "t": "Live at Hellfest 2022",
+      "k": "ÁLBUM AO VIVO",
+      "g": "blackgaze / post-metal",
+      "q": "Alcest Live at Hellfest 2022",
+      "note": "LIVE",
+      "country": "FR",
+      "sourceLink": "https://alcest.bandcamp.com/album/live-at-hellfest-2022",
+      "spotifyLink": "https://open.spotify.com/album/6H9za1aCTx7OnoQeisCmTe",
+      "deezer": "https://www.deezer.com/br/album/1069901891",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2736f915e37ba05ca60a6471b73"
+    },
+    {
+      "id": "parkwaydrive|homeliveatthesydneyoperahouse",
+      "d": "04/12",
+      "a": "Parkway Drive",
+      "t": "HOME (Live at the Sydney Opera House)",
+      "k": "ÁLBUM AO VIVO",
+      "g": "metalcore / symphonic metalcore",
+      "q": "Parkway Drive HOME (Live at the Sydney Opera House)",
+      "note": "LIVE",
+      "country": "AU",
+      "sourceLink": "https://music.apple.com/br/album/home-live-at-the-sydney-opera-house/6812797573",
+      "spotifyLink": "https://open.spotify.com/album/47u2O1RD1xul2RmaencR3A",
+      "deezer": "https://www.deezer.com/br/album/1070429432",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273c472aefe745a5d0e634970e7"
     }
   ]
 }
