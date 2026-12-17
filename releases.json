@@ -4462,16 +4462,6 @@
       "spotifyLink": "https://open.spotify.com/intl-pt/album/4GONr7kU3TNL0p5CO9Qyk9"
     },
     {
-      "id": "scarchamber|uglyontheinside",
-      "d": "12/08",
-      "a": "Scar Chamber",
-      "t": "Ugly On The Inside",
-      "k": "ÁLBUM",
-      "g": "modern hard rock / heavy metal",
-      "cover": "https://f4.bcbits.com/img/a4102283649_5.jpg",
-      "sourceLink": "https://scarchamber.bandcamp.com/album/ugly-on-the-inside"
-    },
-    {
       "id": "tinyvoices|mymindsrecession",
       "d": "21/07",
       "a": "Tiny Voices",
@@ -10513,6 +10503,48 @@
       "spotifyLink": "https://open.spotify.com/album/39a8YyuDO08cKyGkYbWF9U",
       "deezer": "https://www.deezer.com/br/album/1101625512",
       "cover": "https://i.scdn.co/image/ab67616d0000b273d54fc4a82384ac5fa870f0f2"
+    },
+    {
+      "id": "millionmoons|youbegoodiloveyou",
+      "d": "26/06",
+      "a": "Million Moons",
+      "t": "You Be Good, I Love You",
+      "k": "ÁLBUM",
+      "g": "post-metal / instrumental post-rock",
+      "q": "Million Moons You Be Good, I Love You",
+      "country": "GB",
+      "sourceLink": "https://ripcordrecords.bandcamp.com/album/you-be-good-i-love-you",
+      "spotifyLink": "https://open.spotify.com/album/0RrEy78I1ewgBKSUvRRn8W",
+      "deezer": "https://www.deezer.com/br/album/961391311",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2735e70123c5cc8fb3ca7c5593b"
+    },
+    {
+      "id": "missoula|deathdoula",
+      "d": "26/06",
+      "a": "MISSOULA",
+      "t": "Death Doula",
+      "k": "ÁLBUM",
+      "g": "progressive rock / math rock / mathcore",
+      "q": "MISSOULA Death Doula",
+      "country": "US",
+      "sourceLink": "https://missoulaband.bandcamp.com/album/death-doula-2",
+      "spotifyLink": "https://open.spotify.com/album/3KYBdYqRV8qAQ7rvb98uX5",
+      "deezer": "https://www.deezer.com/br/album/942779081",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273630a33e28badad2465a40ecc"
+    },
+    {
+      "id": "onlygodforgives|withskinlikesilverfish",
+      "d": "15/12",
+      "a": "ONLYGODFORGIVES",
+      "t": "With Skin Like Silverfish",
+      "k": "EP",
+      "g": "metalcore",
+      "q": "ONLYGODFORGIVES With Skin Like Silverfish",
+      "country": "US",
+      "sourceLink": "https://music.apple.com/br/album/with-skin-like-silverfish-ep/6824678050",
+      "spotifyLink": "https://open.spotify.com/album/0zDppWKUao4CE0dIa7I3ht",
+      "deezer": "https://www.deezer.com/br/album/1125627492",
+      "cover": "https://i.scdn.co/image/ab67616d0000b27328691bc543f3f575e5190e1b"
     }
   ]
 }
