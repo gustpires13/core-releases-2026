@@ -1,7 +1,7 @@
 {
   "meta": {
     "year": 2026,
-    "updated": "2026-12-11",
+    "updated": "2026-12-17",
     "schemaVersion": 1
   },
   "releases": [
@@ -10471,6 +10471,48 @@
       "spotifyLink": "https://open.spotify.com/album/5NsItWK70mKRcvIB2YSCN1",
       "deezer": "https://www.deezer.com/br/album/1160329261",
       "cover": "https://i.scdn.co/image/ab67616d0000b273d8824edfe22f5c9253e050fd"
+    },
+    {
+      "id": "devilhusk|goretechelysium",
+      "d": "11/12",
+      "a": "DEVILHUSK",
+      "t": "GORETECH: elysium",
+      "k": "EP",
+      "g": "nu metalcore / electronicore",
+      "q": "DEVILHUSK GORETECH: elysium",
+      "country": "GB",
+      "sourceLink": "https://www.qobuz.com/de-de/album/goretech-elysium-devilhusk/utotdvfxn7m7a",
+      "spotifyLink": "https://open.spotify.com/album/14K2Lbi7aKjXRFenFFk22X",
+      "deezer": "https://www.deezer.com/br/album/1162603802",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2732260b028bfe592eb3bb87ac1"
+    },
+    {
+      "id": "helve|withintheearth",
+      "d": "11/12",
+      "a": "Helve",
+      "t": "Within the Earth",
+      "k": "ÁLBUM",
+      "g": "post-metal / atmospheric sludge metal",
+      "q": "Helve Within the Earth",
+      "country": "GB",
+      "sourceLink": "https://ripcordrecords.bandcamp.com/album/within-the-earth-2",
+      "spotifyLink": "https://open.spotify.com/album/3phS2NpHMWboZjtN2R9Rsw",
+      "deezer": "https://www.deezer.com/br/album/1165254582",
+      "cover": "https://i.scdn.co/image/ab67616d0000b2735dc0853dcf9d73368caa94e0"
+    },
+    {
+      "id": "criticalfear|darkfate",
+      "d": "11/12",
+      "a": "Critical Fear",
+      "t": "Dark Fate",
+      "k": "ÁLBUM",
+      "g": "thrash metal / death metal",
+      "q": "Critical Fear Dark Fate",
+      "country": "BR",
+      "sourceLink": "https://hammerheart.bandcamp.com/album/dark-fate",
+      "spotifyLink": "https://open.spotify.com/album/39a8YyuDO08cKyGkYbWF9U",
+      "deezer": "https://www.deezer.com/br/album/1101625512",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273d54fc4a82384ac5fa870f0f2"
     }
   ]
 }
