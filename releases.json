@@ -1,7 +1,7 @@
 {
   "meta": {
     "year": 2026,
-    "updated": "2026-12-17",
+    "updated": "2026-12-28",
     "schemaVersion": 1
   },
   "releases": [
@@ -10617,6 +10617,92 @@
       "spotifyLink": "https://open.spotify.com/album/47u2O1RD1xul2RmaencR3A",
       "deezer": "https://www.deezer.com/br/album/1070429432",
       "cover": "https://i.scdn.co/image/ab67616d0000b273c472aefe745a5d0e634970e7"
+    },
+    {
+      "id": "endswithabullet|samurai",
+      "d": "25/12",
+      "a": "Ends With A Bullet",
+      "t": "Samurai",
+      "k": "ÁLBUM",
+      "g": "alternative metal / modern metal / electronic metal",
+      "q": "Ends With A Bullet Samurai",
+      "country": "SE",
+      "sourceLink": "https://www.deezer.com/br/album/1173795112",
+      "spotifyLink": "https://open.spotify.com/album/7hqrVhQoXGYNEDXQSc3Qw2",
+      "deezer": "https://www.deezer.com/br/album/1173795112",
+      "cover": "https://i.scdn.co/image/ab67616d0000b27393d758156ca94869e0c3826d"
+    },
+    {
+      "id": "stillstayer|nobrakes",
+      "d": "18/12",
+      "a": "Still Stayer",
+      "t": "NO BRAKES",
+      "k": "EP",
+      "g": "metalcore",
+      "q": "Still Stayer NO BRAKES",
+      "country": "US",
+      "sourceLink": "https://music.apple.com/us/album/no-brakes-ep/6808011765",
+      "spotifyLink": "https://open.spotify.com/album/4TTkrDQvfSKVEyMLTLKbas",
+      "deezer": "https://www.deezer.com/br/album/1069601021",
+      "cover": "https://i.scdn.co/image/ab67616d0000b27371f64161d048edad219aa802"
+    },
+    {
+      "id": "paura|aovivono1234estudio",
+      "d": "18/12",
+      "a": "Paura",
+      "t": "Ao Vivo No 1.2.3.4 Estúdio",
+      "k": "ÁLBUM AO VIVO",
+      "g": "hardcore / metalcore",
+      "q": "Paura Ao Vivo No 1.2.3.4 Estúdio",
+      "note": "LIVE",
+      "country": "BR",
+      "sourceLink": "https://www.deezer.com/br/album/1169571012",
+      "spotifyLink": "https://open.spotify.com/album/2Yxe81WSMWQbYnj5rE9eOp",
+      "deezer": "https://www.deezer.com/br/album/1169571012",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273044552eee74531247a2e2cae"
+    },
+    {
+      "id": "fjrt|spielerischesspaterbefjrtlive",
+      "d": "18/12",
+      "a": "FJØRT",
+      "t": "spielerisches später – BÉ FJØRT LIVE",
+      "k": "ÁLBUM AO VIVO",
+      "g": "post-hardcore",
+      "q": "FJØRT spielerisches später – BÉ FJØRT LIVE",
+      "note": "LIVE",
+      "country": "DE",
+      "sourceLink": "https://ghvc.de/archives/15035",
+      "spotifyLink": "https://open.spotify.com/album/4JM5Wtjoyh3KwBlt8qMVRk",
+      "deezer": "https://www.deezer.com/br/album/1150595181",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273557cec70be27cdab3d86b1b9"
+    },
+    {
+      "id": "hanzaist|neovendetta",
+      "d": "05/12",
+      "a": "Hanzai St.",
+      "t": "Neo Vendetta",
+      "k": "ÁLBUM",
+      "g": "post-hardcore / alternative metal / hardcore punk",
+      "q": "Hanzai St. Neo Vendetta",
+      "country": "BR",
+      "sourceLink": "https://www.deezer.com/br/album/1155552371",
+      "spotifyLink": "https://open.spotify.com/album/56SsbFjR8CaoQu9mQ3E2f4",
+      "deezer": "https://www.deezer.com/br/album/1155552371",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273eefb2a56325579c13dc97b68"
+    },
+    {
+      "id": "bloodlines|toathousandgenerations",
+      "d": "04/12",
+      "a": "Bloodlines",
+      "t": "To A Thousand Generations",
+      "k": "ÁLBUM",
+      "g": "metalcore / melodic metalcore",
+      "q": "Bloodlines To A Thousand Generations",
+      "country": "US",
+      "sourceLink": "https://music.apple.com/us/album/to-a-thousand-generations/6820192724",
+      "spotifyLink": "https://open.spotify.com/album/4OPExDS09FAwEfXutlwBUR",
+      "deezer": "https://www.deezer.com/br/album/1116159562",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273df218e444953d785dc21d823"
     }
   ]
 }
