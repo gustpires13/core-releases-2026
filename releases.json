@@ -1,7 +1,7 @@
 {
   "meta": {
     "year": 2026,
-    "updated": "2026-12-28",
+    "updated": "2026-12-29",
     "schemaVersion": 1
   },
   "releases": [
@@ -11202,6 +11202,34 @@
       "spotifyLink": "https://open.spotify.com/album/6Nf5lW4d5Zg3M7uV8PB2BE",
       "deezer": "https://www.deezer.com/br/album/1110329682",
       "cover": "https://i.scdn.co/image/ab67616d0000b2734c46d2e493ca2b40759d8b19"
+    },
+    {
+      "id": "alltooeasy|collectionofvices",
+      "d": "04/12",
+      "a": "All Too Easy",
+      "t": "Collection Of Vices",
+      "k": "EP",
+      "g": "hardcore punk / hardcore",
+      "q": "All Too Easy Collection Of Vices",
+      "country": "US",
+      "sourceLink": "https://music.apple.com/us/album/collection-of-vices-ep/6839875573",
+      "spotifyLink": "https://open.spotify.com/album/2AGCmCVP50PBQvayaFgPeF",
+      "deezer": "https://www.deezer.com/br/album/1155607361",
+      "cover": "https://i.scdn.co/image/ab67616d0000b27308640bf70c663b896029cac3"
+    },
+    {
+      "id": "tropicrot|demo26",
+      "d": "28/11",
+      "a": "Tropic Rot",
+      "t": "DEMO 26",
+      "k": "EP",
+      "g": "hardcore / hardcore punk",
+      "q": "Tropic Rot DEMO 26",
+      "country": "AU",
+      "sourceLink": "https://music.apple.com/us/album/demo-26-ep/6842184161",
+      "spotifyLink": "https://open.spotify.com/album/2ayc3c6PYVXy9iP2iVIWMt",
+      "deezer": "https://www.deezer.com/br/album/1161017631",
+      "cover": "https://i.scdn.co/image/ab67616d0000b273306c6d3e72694de90bf84970"
     }
   ]
 }
